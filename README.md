@@ -48,6 +48,27 @@ export VLM_MODEL_BACKEND=openai-compat
 - 接続先は **127.0.0.1 / localhost の http か、https のみ**。URL に認証情報は埋め込めず、リダイレクトは追いません。エラー文に API キーは出ません。
 - **未測定**: 実モデルでの精度・速度・VRAM(テストは偽サーバーだけ)。GUI のゲーム側はデモのままなので、GUI から実モデルを使っても、観測はデモの文字列です。
 
+### Unsloth Desktop につなぐ(2026-11-24 追記)
+
+Unsloth Desktop の API(Settings > API を有効にして、キーを作る)も、同じ OpenAI 互換なので、そのままつながります。**おすすめは、LocalLLMHarness の窓口(`llh serve`)経由**です(機密度の判定・モデルの振り分け・監査ログ・画像の縮小に合う入力上限が付く)。Unsloth を開くと窓口が自動で立ち上がる設定は、LocalLLMHarness の `llh autostart` にあります。
+
+```powershell
+# 窓口経由(推奨): LocalLLMHarness の窓口は http://127.0.0.1:8800/v1
+$env:VLM_LLM_BASE_URL    = "http://127.0.0.1:8800/v1"
+$env:VLM_LLM_MODEL       = "llh-vision"
+$env:VLM_LLM_API_KEY_ENV = "LLH_TOKEN"            # 窓口にトークンを付けたときだけ(キーの「値」でなく、環境変数の「名前」)
+python -m vlm_auto_replay.ask --image shot.png "この画面の状態を説明して"
+$env:VLM_MODEL_BACKEND   = "openai-compat"        # GUI・計画の流れでも使うとき
+
+# Unsloth に直接(窓口なし): キーは Unsloth の Settings > API で作った sk-unsloth-…
+$env:VLM_LLM_BASE_URL    = "http://127.0.0.1:8888/v1"
+$env:VLM_LLM_MODEL       = "<GET /v1/models の id>"   # Unsloth の model は参考値で、実際に使われるのは読み込み済みのモデル
+$env:VLM_LLM_API_KEY_ENV = "LLH_BACKEND_API_KEY"   # このツールは、キーの値でなく、その環境変数の名前だけを受け取る
+```
+
+- **画像が読めるモデルを、Unsloth に読み込んでおく**(VLM でないモデルは、画像つきの task で失敗します)。Unsloth の `model` は参考値なので、読み込み済みのモデルで答えます。
+- **確認の範囲**: 窓口経由で、本物の Unsloth Desktop(Qwen3.5-9B)に、画面のキャプチャを送って内容を説明させる呼び出し(`ask`)は、2026-11-21 に確認済みです(LocalLLMHarness の `docs/INTEGRATION.md` §2)。画像は 1280px に縮小して送ります(4K のままだと入力が約 2000 トークン・約 34 秒かかったため。縮小後の実測は未確認)。**Unsloth に直接つなぐ経路・GUI の計画の流れ・精度・速度は、未確認**です。
+
 ## 設計の軸
 
 - **計画(モデル)と実行(専用の部品)を分ける**: モデルは遅く・高く・間違えるので、毎フレームは任せない。
