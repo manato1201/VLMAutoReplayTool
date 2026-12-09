@@ -7,8 +7,10 @@
 """
 from __future__ import annotations
 
+import struct
 import time
 import uuid
+import zlib
 from typing import Any, ClassVar
 
 from ..prompts.schemas import (
@@ -98,7 +100,18 @@ class DemoGame:
         return self._steps_to_win
 
     def capture(self) -> bytes:
-        return f"progress={self._progress}/{self._steps_to_win}".encode()
+        """進み具合のバーを描いた小さな PNG(64×8・RGB)。Pillow には頼らない(zlib と struct だけ)。"""
+        width, height = 64, 8
+        ratio = self._progress / self._steps_to_win if self._steps_to_win else 0.0
+        filled = round(width * min(max(ratio, 0.0), 1.0))
+        row = b"\x00" + b"\xc2\xef\x4e" * filled + b"\x36\x2d\x59" * (width - filled)
+        raw = row * height
+
+        def chunk(kind: bytes, data: bytes) -> bytes:
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+        ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+        return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
     def apply(self, action: NextActionOutput) -> None:
         if action.actionType == "api" and action.actionId == "advance":

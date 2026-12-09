@@ -41,7 +41,7 @@ DEFAULT_MAX_IMAGE_EDGE = 1280
 _warned_no_pillow = False
 
 _TASK_INSTRUCTIONS: dict[str, str] = {
-    "decompose_goal_to_todo": "達成するために必要な作業を TODO リストに分解してください。",
+    "decompose_goal_to_todo": "Goal を達成するために、プレイヤーがゲーム内で行うべき操作を TODO リストに分解してください。開発作業は含めない",
     "explain_action_choice": "なぜそのアクションにしたのかを、1〜3文で簡潔に説明してください。",
     "generate_next_action": "Goal を達成するための次のアクションを1つ生成してください(画面の観測画像つき)。",
     "extract_experience": "再利用可能な高価値の知見(落とし穴・操作ルール・前提条件)を抽出してください。",
