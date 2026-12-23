@@ -46,7 +46,7 @@ export VLM_MODEL_BACKEND=openai-compat
 コードからは `configure_model_client(OpenAICompatClient(base_url=..., model=...))`。設定は環境変数で、`VLM_LLM_BASE_URL`・`VLM_LLM_MODEL`・`VLM_LLM_API_KEY_ENV`(**キーを入れた環境変数の名前**。値は置かない)・`VLM_LLM_TIMEOUT_SEC`(既定 120)・`VLM_LLM_MAX_RETRIES`(既定 2)・`VLM_LLM_RESPONSE_FORMAT`(`json_object`|`none`。JSON モード非対応のサーバーは `none`)。
 
 - 接続先は **127.0.0.1 / localhost の http か、https のみ**。URL に認証情報は埋め込めず、リダイレクトは追いません。エラー文に API キーは出ません。
-- **未測定**: 実モデルでの精度・速度・VRAM(テストは偽サーバーだけ)。GUI のゲーム側はデモのままなので、GUI から実モデルを使っても、観測はデモの文字列です。
+- **未測定**: 実モデルでの精度・速度・VRAM(テストは偽サーバーだけ)。GUI のゲーム側はデモのままなので、GUI から実モデルを使っても、観測はデモの画像(進み具合のバーを描いた 64×8 の PNG)です。
 
 ### Unsloth Desktop につなぐ(2026-11-24 追記)
 
@@ -99,7 +99,6 @@ flowchart LR
 | 動作確認の手順・認証・環境変数の**詳細**(旧 README) | [docs/reference/setup-and-operations.md](docs/reference/setup-and-operations.md) |
 | 各 Phase の図・技術解説 | [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md)・[HTML 版](docs/technical-overview.html) |
 | 設計書・UI 設計 | [VLMAutoReplayTool_DESIGN.md](VLMAutoReplayTool_DESIGN.md)・[UI](VLMAutoReplayTool_UI_DESIGN.md) |
-| 改善の設計と計画(2026-10) | [IMPROVEMENT_DESIGN_2026-10.md](IMPROVEMENT_DESIGN_2026-10.md)・[IMPROVEMENT_PLAN_2026-10.md](IMPROVEMENT_PLAN_2026-10.md) |
 
 ## セキュリティの要点
 
